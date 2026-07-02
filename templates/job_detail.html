@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} - SmartHire{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 1rem;">
+  <div class="breadcrumb mb-2">
+    <a href="{% url 'home' %}">Home</a> › <a href="{% url 'job_list' %}">Jobs</a> › {{ job.title }}
+  </div>
+  <div class="job-detail-grid">
+    <div class="job-detail-main">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <h1 style="font-size:1.8rem;margin-bottom:0.4rem;">{{ job.title }}</h1>
+          <p style="color:var(--text-muted);font-size:1rem;">{{ job.company_name }}</p>
+        </div>
+        <span class="job-badge badge-{{ job.job_type }}" style="font-size:0.85rem;padding:6px 16px;">{{ job.get_job_type_display }}</span>
+      </div>
+      <div class="job-meta" style="margin-bottom:1.5rem;gap:1.5rem;">
+        {% if job.salary %}<span>💰 {{ job.salary }}</span>{% endif %}
+        <span>📍 {{ job.location }}</span>
+        {% if job.category %}<span>📂 {{ job.category.name }}</span>{% endif %}
+        {% if job.deadline %}<span>📅 Deadline: {{ job.deadline }}</span>{% endif %}
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin-bottom:1.5rem;">
+      <h3 style="margin-bottom:0.75rem;">Job Description</h3>
+      <div style="line-height:1.8;color:var(--text-dark);white-space:pre-line;">{{ job.description }}</div>
+      {% if job.requirements %}
+      <h3 style="margin:1.5rem 0 0.75rem;">Requirements</h3>
+      <div style="line-height:1.8;color:var(--text-dark);white-space:pre-line;">{{ job.requirements }}</div>
+      {% endif %}
+      {% if job.skills %}
+      <h3 style="margin:1.5rem 0 0.75rem;">Required Skills</h3>
+      <div>{% for skill in job.skills.split %}
+        <span style="display:inline-block;background:#e0f7f0;color:var(--teal-dark);padding:4px 12px;border-radius:50px;font-size:0.82rem;margin:3px;">{{ skill }}</span>
+      {% endfor %}</div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="sidebar-card">
+        <h3 style="margin-bottom:1rem;">Apply for this Job</h3>
+        {% if user.is_authenticated %}
+          {% if has_applied %}
+          <div style="background:#d1fae5;color:#065f46;padding:12px;border-radius:8px;font-size:0.88rem;font-weight:600;text-align:center;">✅ Already Applied</div>
+          {% else %}
+          <a href="{% url 'apply' job.pk %}" class="btn-apply" style="display:block;text-align:center;padding:12px;">Apply Now</a>
+          {% endif %}
+          <a href="{% url 'save_job' job.pk %}" class="btn-view" style="display:block;text-align:center;margin-top:0.75rem;padding:10px;">
+            {% if is_saved %}🔖 Unsave Job{% else %}🔖 Save Job{% endif %}
+          </a>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem;">Please sign in to apply.</p>
+        <a href="{% url 'login' %}" class="btn-apply" style="display:block;text-align:center;padding:12px;">Sign In to Apply</a>
+        {% endif %}
+      </div>
+      <div class="sidebar-card">
+        <h4 style="margin-bottom:0.75rem;">Job Overview</h4>
+        <table style="font-size:0.85rem;width:100%;">
+          <tr><td style="color:var(--text-muted);padding:6px 0;">Type:</td><td>{{ job.get_job_type_display }}</td></tr>
+          <tr><td style="color:var(--text-muted);padding:6px 0;">Location:</td><td>{{ job.location }}</td></tr>
+          {% if job.salary %}<tr><td style="color:var(--text-muted);padding:6px 0;">Salary:</td><td>{{ job.salary }}</td></tr>{% endif %}
+          {% if job.deadline %}<tr><td style="color:var(--text-muted);padding:6px 0;">Deadline:</td><td>{{ job.deadline }}</td></tr>{% endif %}
+          <tr><td style="color:var(--text-muted);padding:6px 0;">Posted:</td><td>{{ job.created_at|date:"d M Y" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% if related_jobs %}
+  <div style="margin-top:3rem;">
+    <h3 style="margin-bottom:1rem;">Related Jobs</h3>
+    <div class="jobs-grid">
+      {% for rj in related_jobs %}
+      <div class="job-card">
+        <div class="job-title">{{ rj.title }}</div>
+        <div class="job-company">{{ rj.company_name }}</div>
+        <div class="job-meta"><span>📍 {{ rj.location }}</span></div>
+        <div class="job-footer">
+          <span class="job-badge badge-{{ rj.job_type }}">{{ rj.get_job_type_display }}</span>
+          <a href="{% url 'job_detail' rj.pk %}" class="btn-view">View</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

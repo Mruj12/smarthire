@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - SmartHire{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 1rem;">
+  <div class="dash-card">
+    <h2 style="margin-bottom:1.5rem;">My Profile</h2>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" value="{{ user.email }}" class="form-control">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Phone</label>
+          {{ form.phone }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Bio</label>
+          {{ form.bio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Avatar</label>
+          {{ form.avatar }}
+          {% if profile.avatar %}<br><small><a href="{{ profile.avatar.url }}" target="_blank">Current avatar</a></small>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resume</label>
+          {{ form.resume }}
+          {% if profile.resume %}<br><small><a href="{{ profile.resume.url }}" target="_blank">Current resume</a></small>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn-apply" style="margin-top:1rem;">Save Profile</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

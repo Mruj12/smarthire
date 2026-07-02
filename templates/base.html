@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SmartHire{% endblock %}</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">Smart<span>Hire</span></a>
+  <ul class="nav-links">
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'job_list' %}">Jobs</a></li>
+    <li><a href="{% url 'home' %}#about">About Us</a></li>
+    <li><a href="{% url 'contact' %}">Contact Us</a></li>
+  {% if user.is_authenticated %}
+  {% if user.userprofile.role == 'employer' %}
+    <li><a href="{% url 'employer_dashboard' %}">Dashboard</a></li>
+    <li><a href="{% url 'post_job' %}">Post a Job</a></li>
+  {% else %}
+    <li><a href="{% url 'seeker_dashboard' %}">Dashboard</a></li>
+  {% endif %}
+{% endif %}
+  </ul>
+  <div class="nav-auth">
+    {% if user.is_authenticated %}
+      <span style="color:rgba(255,255,255,0.7);font-size:0.88rem;">Hi, {{ user.username }}</span>
+      <a href="{% url 'profile' %}" class="btn-signin">Profile</a>
+      <a href="{% url 'logout' %}" class="btn-signin">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn-signin">Sign In</a>
+      <a href="{% url 'register' %}" class="btn-signup">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Smart<span>Hire</span></div>
+      <p class="footer-desc">Connecting talented individuals with top companies. Your dream job is just one click away.</p>
+    </div>
+    <div class="footer-col">
+      <h4>For Job Seekers</h4>
+      <ul>
+        <li><a href="{% url 'job_list' %}">Browse Jobs</a></li>
+        <li><a href="{% url 'register' %}">Create Profile</a></li>
+        <li><a href="{% url 'seeker_dashboard' %}">My Applications</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>For Employers</h4>
+      <ul>
+        <li><a href="{% url 'post_job' %}">Post a Job</a></li>
+        <li><a href="{% url 'employer_dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'register' %}">Register Company</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 SmartHire. All rights reserved. | Mumbai, India</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

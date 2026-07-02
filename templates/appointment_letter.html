@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Appointment Letter - SmartHire{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:3rem auto;padding:0 1rem;">
+
+  <!-- Action buttons -->
+  {% if letter.is_accepted is None %}
+  <div style="background:#fef3c7;color:#92400e;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+    <span style="font-weight:500;">Please respond to this offer letter</span>
+    <form method="POST" style="display:flex;gap:0.75rem;">
+      {% csrf_token %}
+      <button name="action" value="accept" class="btn-apply">✅ Accept Offer</button>
+      <button name="action" value="decline" class="btn-danger">❌ Decline</button>
+    </form>
+  </div>
+  {% elif letter.is_accepted %}
+  <div style="background:#d1fae5;color:#065f46;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-weight:600;">
+    ✅ You have accepted this offer. Congratulations!
+  </div>
+  {% else %}
+  <div style="background:#fee2e2;color:#991b1b;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-weight:600;">
+    ❌ You have declined this offer.
+  </div>
+  {% endif %}
+
+  <!-- The actual letter -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:3rem;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+    <!-- Letter header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid var(--teal);">
+      <div>
+        <div style="font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:700;color:var(--navy);">{{ letter.company_name }}</div>
+        <div style="color:var(--text-muted);font-size:0.88rem;">Appointment Letter</div>
+      </div>
+      <div style="text-align:right;font-size:0.85rem;color:var(--text-muted);">
+        <div>Date: {{ letter.issued_at|date:"d M Y" }}</div>
+        <div>Ref: SH-{{ letter.pk|stringformat:"04d" }}</div>
+      </div>
+    </div>
+
+    <!-- To -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:4px;">TO</div>
+      <div style="font-weight:600;font-size:1rem;">{{ application.applicant.get_full_name|default:application.applicant.username }}</div>
+      <div style="color:var(--text-muted);font-size:0.88rem;">{{ application.applicant.email }}</div>
+    </div>
+
+    <!-- Subject -->
+    <div style="background:var(--light-bg);border-radius:8px;padding:0.75rem 1rem;margin-bottom:1.5rem;">
+      <strong>Subject:</strong> Appointment Letter for the position of {{ letter.job_title }}
+    </div>
+
+    <!-- Body -->
+    <div style="line-height:1.9;white-space:pre-line;font-size:0.95rem;color:var(--text-dark);">{{ letter.offer_message }}</div>
+
+    <!-- Details table -->
+    <div style="margin-top:2rem;padding:1.5rem;background:var(--light-bg);border-radius:10px;">
+      <div style="font-weight:600;margin-bottom:1rem;">Offer Details</div>
+      <table style="width:100%;font-size:0.9rem;border-collapse:collapse;">
+        <tr>
+          <td style="padding:8px 0;color:var(--text-muted);width:40%;">Position</td>
+          <td style="font-weight:500;">{{ letter.job_title }}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 0;color:var(--text-muted);">Company</td>
+          <td style="font-weight:500;">{{ letter.company_name }}</td>
+        </tr>
+        {% if letter.salary_offered %}
+        <tr>
+          <td style="padding:8px 0;color:var(--text-muted);">Salary Package</td>
+          <td style="font-weight:500;color:var(--teal);">{{ letter.salary_offered }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td style="padding:8px 0;color:var(--text-muted);">Joining Date</td>
+          <td style="font-weight:500;">{{ letter.joining_date|date:"d M Y" }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+      <div style="font-size:0.82rem;color:var(--text-muted);">
+        Issued by SmartHire Platform &nbsp;|&nbsp; {{ letter.issued_at|date:"d M Y, h:i A" }}
+      </div>
+      <a href="javascript:window.print()" class="btn-view">🖨️ Print Letter</a>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:1rem;">
+    <a href="{% url 'my_interviews' %}" style="color:var(--text-muted);font-size:0.88rem;">← Back to My Interviews</a>
+  </div>
+</div>
+{% endblock %}

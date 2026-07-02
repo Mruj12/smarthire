@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Apply - {{ job.title }}{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 1rem;">
+  <div class="dash-card">
+    <div class="breadcrumb mb-2"><a href="{% url 'job_list' %}">Jobs</a> › <a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a> › Apply</div>
+    <h2 style="margin-bottom:0.4rem;">Apply for {{ job.title }}</h2>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">{{ job.company_name }} · {{ job.location }}</p>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Cover Letter</label>
+        {{ form.cover_letter }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Resume (PDF/DOC)</label>
+        {{ form.resume }}
+        <small style="color:var(--text-muted);">Upload your resume or leave blank to use profile resume.</small>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn-apply">Submit Application</button>
+        <a href="{% url 'job_detail' job.pk %}" class="btn-view">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

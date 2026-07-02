@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 1rem;">
+  <div class="dash-card">
+    <div class="breadcrumb mb-2">
+      <a href="{% url 'employer_dashboard' %}">Dashboard</a> ›
+      <a href="{% url 'applicants' application.job.pk %}">Applicants</a> ›
+      Schedule Interview
+    </div>
+    <h2 style="margin-bottom:0.3rem;">📅 Schedule Interview</h2>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+      Candidate: <strong>{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>
+      &nbsp;|&nbsp; Job: <strong>{{ application.job.title }}</strong>
+    </p>
+
+    {% if existing %}
+    <div style="background:#dbeafe;color:#1e40af;border-radius:8px;padding:12px 16px;margin-bottom:1.5rem;font-size:0.88rem;">
+      ℹ️ An interview is already scheduled. You can update it below.
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Interview Date *</label>
+          {{ form.scheduled_date }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Interview Time *</label>
+          {{ form.scheduled_time }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Interview Mode *</label>
+          {{ form.mode }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Meeting Link / Office Address</label>
+          {{ form.location_or_link }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Notes for Candidate</label>
+          {{ form.notes }}
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn-apply">
+          {% if existing %}Update Interview{% else %}Schedule Interview{% endif %}
+        </button>
+        <a href="{% url 'applicants' application.job.pk %}" class="btn-view">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

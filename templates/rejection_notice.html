@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Application Update - SmartHire{% endblock %}
+{% block content %}
+<div style="max-width:660px;margin:3rem auto;padding:0 1rem;">
+
+  <!-- Email-style card -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+
+    <!-- Email header bar -->
+    <div style="background:var(--navy);padding:1.25rem 1.5rem;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.5rem;">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;">✉️</div>
+        <div>
+          <div style="color:#fff;font-size:0.88rem;font-weight:600;">{{ notice.application.job.company_name }} HR Team</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:0.78rem;">hr@{{ notice.application.job.company_name|lower|cut:' ' }}.com</div>
+        </div>
+      </div>
+      <div style="color:rgba(255,255,255,0.7);font-size:0.82rem;">
+        To: {{ application.applicant.email }} &nbsp;·&nbsp; {{ notice.sent_at|date:"d M Y, h:i A" }}
+      </div>
+    </div>
+
+    <!-- Subject line -->
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:var(--light-bg);">
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:3px;">SUBJECT</div>
+      <div style="font-weight:600;font-size:0.95rem;">Update on your application for {{ notice.application.job.title }}</div>
+    </div>
+
+    <!-- Email body -->
+    <div style="padding:2rem 1.5rem;">
+      <p style="line-height:1.9;margin-bottom:1rem;">
+        Dear <strong>{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>,
+      </p>
+      <p style="line-height:1.9;margin-bottom:1rem;">
+        Thank you for your interest in the <strong>{{ notice.application.job.title }}</strong> position at
+        <strong>{{ notice.application.job.company_name }}</strong> and for taking the time to go through our hiring process.
+      </p>
+
+      <!-- Reason box -->
+      <div style="background:#fff5f5;border-left:4px solid #ef4444;border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.5rem 0;">
+        <div style="font-size:0.78rem;color:#991b1b;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;">Decision</div>
+        <div style="font-weight:600;color:#991b1b;">{{ notice.get_reason_display }}</div>
+      </div>
+
+      {% if notice.custom_message %}
+      <p style="line-height:1.9;margin-bottom:1rem;color:var(--text-dark);">{{ notice.custom_message }}</p>
+      {% endif %}
+
+      <p style="line-height:1.9;margin-bottom:1rem;">
+        After careful consideration, we have decided to move forward with other candidates whose qualifications more closely match our current requirements.
+        This was a difficult decision as we had many strong applicants.
+      </p>
+      <p style="line-height:1.9;margin-bottom:1.5rem;">
+        We encourage you to keep applying and wish you the very best in your career journey.
+        Please feel free to apply for future openings at {{ notice.application.job.company_name }}.
+      </p>
+
+      <p style="line-height:1.9;">
+        Warm regards,<br>
+        <strong>{{ notice.application.job.company_name }} HR Team</strong>
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div style="padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--light-bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div style="font-size:0.78rem;color:var(--text-muted);">Sent via SmartHire · {{ notice.sent_at|date:"d M Y" }}</div>
+      <div style="display:flex;gap:0.75rem;">
+        <a href="{% url 'job_list' %}" class="btn-apply" style="padding:7px 18px;font-size:0.82rem;">Browse More Jobs</a>
+        <a href="{% url 'seeker_dashboard' %}" class="btn-view" style="padding:7px 18px;font-size:0.82rem;">My Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encouragement card -->
+  <div style="background:linear-gradient(135deg,#1a2340,#253060);border-radius:12px;padding:1.5rem;margin-top:1.25rem;text-align:center;">
+    <div style="font-size:1.5rem;margin-bottom:0.5rem;">💪</div>
+    <div style="color:#fff;font-weight:600;margin-bottom:0.4rem;">Don't give up!</div>
+    <div style="color:rgba(255,255,255,0.65);font-size:0.88rem;margin-bottom:1rem;">Every rejection is one step closer to your dream job. Keep going!</div>
+    <a href="{% url 'job_list' %}" style="display:inline-block;background:linear-gradient(135deg,#00c896,#00a878);color:#fff;padding:8px 24px;border-radius:50px;font-size:0.88rem;font-weight:600;text-decoration:none;">Find More Jobs →</a>
+  </div>
+</div>
+{% endblock %}

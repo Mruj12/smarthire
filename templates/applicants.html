@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Applicants - {{ job.title }}{% endblock %}
+{% block content %}
+<div style="max-width:1000px;margin:3rem auto;padding:0 1rem;">
+  <div class="breadcrumb mb-2"><a href="{% url 'employer_dashboard' %}">Dashboard</a> › Applicants for {{ job.title }}</div>
+  <div class="dash-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h2>Applicants for "{{ job.title }}"</h2>
+        <p style="color:var(--text-muted);">{{ applications.count }} application{{ applications.count|pluralize }}</p>
+      </div>
+      <a href="{% url 'employer_dashboard' %}" class="btn-view">← Back</a>
+    </div>
+    {% if applications %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Applicant</th><th>Applied</th><th>Cover Letter</th><th>Resume</th><th>Status</th><th>Update</th></tr></thead>
+        <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><strong>{{ app.applicant.get_full_name|default:app.applicant.username }}</strong><br><small style="color:var(--text-muted);">{{ app.applicant.email }}</small></td>
+          <td>{{ app.applied_at|date:"d M Y" }}</td>
+          <td>{% if app.cover_letter %}<span title="{{ app.cover_letter }}" style="cursor:help;">{{ app.cover_letter|truncatechars:40 }}</span>{% else %}<span style="color:var(--text-muted);">—</span>{% endif %}</td>
+          <td>{% if app.resume %}<a href="{{ app.resume.url }}" target="_blank" class="btn-view" style="padding:4px 10px;font-size:0.78rem;">View</a>{% else %}<span style="color:var(--text-muted);">—</span>{% endif %}</td>
+          <td><span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td>
+  <!-- Status Update Form -->
+  <form method="POST" action="{% url 'update_status' app.pk %}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    {% csrf_token %}
+    <select name="status" class="form-select" style="padding:5px 8px;font-size:0.8rem;margin:0;width:auto;">
+      {% for val, label in app.STATUS_CHOICES %}
+      <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-apply" style="padding:5px 12px;font-size:0.78rem;">✓</button>
+  </form>
+
+  <!-- EXTRA ACTION BUTTONS -->
+  <div class="actions" style="margin-top:6px;">
+  {% if app.status == 'shortlisted' %}
+    <a href="{% url 'schedule_interview' app.pk %}" class="btn-secondary" style="padding:5px 10px;font-size:0.75rem;">📅 Schedule Interview</a>
+    <a href="{% url 'send_rejection' app.pk %}" style="padding:5px 10px;font-size:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;text-decoration:none;font-weight:600;">❌ Not Selected</a>
+  {% endif %}
+  {% if app.status == 'hired' %}
+    <a href="{% url 'send_appointment_letter' app.pk %}" class="btn-apply" style="padding:5px 10px;font-size:0.75rem;">🎉 Send Offer Letter</a>
+  {% endif %}
+  {% if app.status == 'reviewed' or app.status == 'pending' %}
+    <a href="{% url 'send_rejection' app.pk %}" style="padding:5px 10px;font-size:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;text-decoration:none;font-weight:600;">❌ Reject</a>
+  {% endif %}
+  {% if app.status == 'rejected' %}
+    {% if app.rejection_notice %}
+      <span style="font-size:0.75rem;color:#991b1b;font-weight:500;">✉️ Notice sent
+        {% if not app.rejection_notice.is_read %}<span style="background:#ef4444;color:#fff;border-radius:50%;padding:1px 5px;font-size:0.7rem;">Unread</span>{% endif %}
+      </span>
+    {% else %}
+      <a href="{% url 'send_rejection' app.pk %}" style="padding:5px 10px;font-size:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;text-decoration:none;font-weight:600;">✉️ Send Notice</a>
+    {% endif %}
+  {% endif %}
+</div>
+</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><h3>No applications yet</h3><p>Share your job listing to attract candidates!</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

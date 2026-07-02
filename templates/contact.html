@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us - SmartHire{% endblock %}
+{% block content %}
+<div class="section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2>Contact Us</h2>
+        <p>Have questions? Reach out to us anytime.</p>
+        <div class="contact-detail"><span>📧</span> support@smarthire.com</div>
+        <div class="contact-detail"><span>📍</span> Mumbai, India</div>
+        <div class="contact-detail"><span>📞</span> +91 98765 43210</div>
+      </div>
+      <div class="contact-form-card">
+        <h3 style="margin-bottom:1.25rem;">Send Message</h3>
+        <form method="POST">
+          {% csrf_token %}
+          {{ form.name }}
+          {{ form.email }}
+          {{ form.message }}
+          <button type="submit" class="btn-send">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - SmartHire{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ user.username|first|upper }}</div>
+      <div class="sidebar-name">{{ user.get_full_name|default:user.username }}</div>
+      <div class="sidebar-role">Job Seeker</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="{% url 'seeker_dashboard' %}" class="active">📋 My Applications</a></li>
+      <li><a href="{% url 'job_list' %}">🔍 Browse Jobs</a></li>
+      <li><a href="{% url 'profile' %}">👤 My Profile</a></li>
+      <li><a href="{% url 'logout' %}">🚪 Logout</a></li>
+      <li><a href="{% url 'my_interviews' %}">📅 My Interviews</a></li>
+    </ul>
+  </aside>
+  <div class="dashboard-main">
+    <div class="stat-cards">
+      <div class="stat-card"><div class="stat-card-num">{{ my_applications.count }}</div><div class="stat-card-label">Total Applied</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:#f59e0b;">{{ status_counts.pending }}</div><div class="stat-card-label">Pending</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--teal);">{{ status_counts.shortlisted }}</div><div class="stat-card-label">Shortlisted</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:#10b981;">{{ status_counts.hired }}</div><div class="stat-card-label">Hired</div></div>
+    </div>
+    <div class="dash-card">
+      <h3>My Applications</h3>
+      {% if my_applications %}
+      {% if unread_rejections %}
+      <div style="background:#fee2e2;border-left:4px solid #ef4444;padding:0.9rem 1.25rem;margin-bottom:1rem;border-radius:0 8px 8px 0;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1rem;">✉️</span>
+        <span style="font-size:0.9rem;color:#991b1b;font-weight:500;">
+          You have <strong>{{ unread_rejections }}</strong> unread rejection notice{{ unread_rejections|pluralize }}.
+          Check your applications below.
+        </span>
+      </div>
+      {% endif %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Job Title</th><th>Company</th><th>Applied</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for app in my_applications %}
+          <tr>
+            <td><strong>{{ app.job.title }}</strong></td>
+            <td>{{ app.job.company_name }}</td>
+            <td>{{ app.applied_at|date:"d M Y" }}</td>
+                      <td>
+            <span class="status-badge status-{{ app.status }}">
+              {{ app.get_status_display }}
+            </span>
+
+            {% if app.status == 'rejected' %}
+              {% with rn=app.rejection_notice %}
+              {% if rn %}
+                <br>
+                <a href="{% url 'my_rejection_notice' app.pk %}" 
+                  style="font-size:0.75rem;color:#991b1b;text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px;">
+                  ✉️ View Notice
+
+                  {% if not rn.is_read %}
+                  <span style="background:#ef4444;color:#fff;border-radius:50px;padding:1px 6px;font-size:0.7rem;font-weight:600;">
+                    NEW
+                  </span>
+                  {% endif %}
+                </a>
+              {% endif %}
+              {% endwith %}
+            {% endif %}
+          </td>
+            <td><a href="{% url 'job_detail' app.job.pk %}" class="btn-view" style="padding:5px 12px;font-size:0.78rem;">View</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><h3>No applications yet</h3><p><a href="{% url 'job_list' %}">Browse jobs</a> and start applying!</p></div>
+      {% endif %}
+    </div>
+    {% if saved_jobs %}
+    <div class="dash-card">
+      <h3>Saved Jobs</h3>
+      <div class="jobs-grid">
+        {% for saved in saved_jobs %}
+        <div class="job-card">
+          <div class="job-title">{{ saved.job.title }}</div>
+          <div class="job-company">{{ saved.job.company_name }}</div>
+          <div class="job-meta"><span>📍 {{ saved.job.location }}</span></div>
+          <div class="job-footer">
+            <a href="{% url 'save_job' saved.job.pk %}" style="font-size:0.8rem;color:red;text-decoration:none;">Remove</a>
+            <a href="{% url 'job_detail' saved.job.pk %}" class="btn-view">View</a>
+            
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

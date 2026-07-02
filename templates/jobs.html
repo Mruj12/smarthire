@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs - SmartHire{% endblock %}
+{% block content %}
+<div style="background:var(--navy);padding:2.5rem 2rem;text-align:center;color:#fff;">
+  <h1 style="font-size:2rem;margin-bottom:0.5rem;">Browse <span style="color:var(--teal);">{{ total_results }}</span> Jobs</h1>
+  <p style="color:rgba(255,255,255,0.7);">Find the perfect role for you</p>
+</div>
+<div class="container" style="padding:2rem 1rem;">
+  <div class="jobs-layout">
+    <aside class="filter-card">
+      <h3 class="filter-title">Filter Jobs</h3>
+      <form method="GET" action="{% url 'job_list' %}">
+        <div class="filter-group">
+          <label>Keyword</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="Job title, skills..." class="form-control">
+        </div>
+        <div class="filter-group">
+          <label>Location</label>
+          <input type="text" name="location" value="{{ location }}" placeholder="City..." class="form-control">
+        </div>
+        <div class="filter-group">
+          <label>Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Job Type</label>
+          <select name="job_type" class="form-select">
+            <option value="">All Types</option>
+            {% for val, label in job_types %}
+            <option value="{{ val }}" {% if job_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-apply" style="width:100%;">Apply Filters</button>
+        <a href="{% url 'job_list' %}" style="display:block;text-align:center;margin-top:0.75rem;color:var(--text-muted);font-size:0.85rem;">Clear All</a>
+      </form>
+    </aside>
+    <div>
+      {% if page_obj %}
+      <div class="jobs-grid">
+        {% for job in page_obj %}
+        <div class="job-card reveal">
+          <div class="job-card-header">
+            <div>
+              <div class="job-title">{{ job.title }}</div>
+              <div class="job-company">{{ job.company_name }}</div>
+            </div>
+            <span class="job-badge badge-{{ job.job_type }}">{{ job.get_job_type_display }}</span>
+          </div>
+          <div class="job-meta">
+            {% if job.salary %}<span>💰 {{ job.salary }}</span>{% endif %}
+            <span>📍 {{ job.location }}</span>
+          </div>
+          {% if job.skills %}<div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.4rem;">🛠 {{ job.skills|truncatechars:60 }}</div>{% endif %}
+          <div class="job-footer">
+            <span style="font-size:0.78rem;color:var(--text-muted);">{{ job.created_at|timesince }} ago</span>
+            <div class="actions">
+              {% if user.is_authenticated %}<a href="{% url 'save_job' job.pk %}" style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;">🔖 Save</a>{% endif %}
+              <a href="{% url 'job_detail' job.pk %}" class="btn-view">View Job</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:2rem;flex-wrap:wrap;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&location={{ location }}&category={{ category_slug }}&job_type={{ job_type }}" class="btn-view">← Prev</a>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="btn-apply">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}&q={{ q }}&location={{ location }}&category={{ category_slug }}&job_type={{ job_type }}" class="btn-view">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ q }}&location={{ location }}&category={{ category_slug }}&job_type={{ job_type }}" class="btn-view">Next →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="empty-state" style="padding:4rem;"><h3>No jobs found</h3><p>Try adjusting your filters</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

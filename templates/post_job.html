@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{% if editing %}Edit{% else %}Post{% endif %} Job - SmartHire{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:3rem auto;padding:0 1rem;">
+  <div class="dash-card">
+    <h2 style="margin-bottom:0.4rem;">{% if editing %}Edit Job: {{ job.title }}{% else %}Post a New Job{% endif %}</h2>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">Fill in the details below to {% if editing %}update{% else %}publish{% endif %} your job listing.</p>
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Job Title *</label>
+          {{ form.title }}{% if form.title.errors %}<small style="color:red">{{ form.title.errors.0 }}</small>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name *</label>
+          {{ form.company_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Type *</label>
+          {{ form.job_type }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location *</label>
+          {{ form.location }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Salary</label>
+          {{ form.salary }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Application Deadline</label>
+          {{ form.deadline }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Skills Required (comma separated)</label>
+          {{ form.skills }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Job Description *</label>
+          {{ form.description }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Requirements</label>
+          {{ form.requirements }}
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn-apply">{% if editing %}Update Job{% else %}Publish Job{% endif %}</button>
+        <a href="{% url 'employer_dashboard' %}" class="btn-view">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

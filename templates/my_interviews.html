@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Interviews - SmartHire{% endblock %}
+{% block content %}
+<div style="max-width:900px;margin:3rem auto;padding:0 1rem;">
+  <h2 style="margin-bottom:0.5rem;">📅 My Interview Schedule</h2>
+  <p style="color:var(--text-muted);margin-bottom:2rem;">All your scheduled interviews in one place.</p>
+
+  {% if interviews %}
+    {% for interview in interviews %}
+    <div class="dash-card" style="margin-bottom:1.25rem;border-left:4px solid
+      {% if interview.status == 'confirmed' %}#00c896
+      {% elif interview.status == 'cancelled' %}#ef4444
+      {% elif interview.status == 'completed' %}#6b7280
+      {% else %}#3b82f6{% endif %};">
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h3 style="margin-bottom:0.25rem;">{{ interview.application.job.title }}</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;">{{ interview.application.job.company_name }}</p>
+        </div>
+        <span class="status-badge
+          {% if interview.status == 'confirmed' %}status-shortlisted
+          {% elif interview.status == 'cancelled' %}status-rejected
+          {% elif interview.status == 'completed' %}status-reviewed
+          {% else %}status-pending{% endif %}">
+          {{ interview.get_status_display }}
+        </span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1.25rem;">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:3px;">DATE</div>
+          <div style="font-weight:600;">📅 {{ interview.scheduled_date|date:"d M Y" }}</div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:3px;">TIME</div>
+          <div style="font-weight:600;">🕐 {{ interview.scheduled_time|time:"h:i A" }}</div>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:3px;">MODE</div>
+          <div style="font-weight:600;">
+            {% if interview.mode == 'online' %}💻{% elif interview.mode == 'phone' %}📞{% else %}🏢{% endif %}
+            {{ interview.get_mode_display }}
+          </div>
+        </div>
+        {% if interview.location_or_link %}
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:3px;">LINK / LOCATION</div>
+          <div style="font-size:0.88rem;word-break:break-all;">{{ interview.location_or_link }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if interview.notes %}
+      <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--light-bg);border-radius:8px;font-size:0.88rem;">
+        <strong>Notes:</strong> {{ interview.notes }}
+      </div>
+      {% endif %}
+
+      {% with letter=interview.application.appointment_letter %}
+      {% if letter %}
+      <div style="margin-top:1rem;padding:0.75rem 1rem;background:#d1fae5;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <span style="font-size:0.88rem;color:#065f46;font-weight:600;">🎉 Appointment letter received!</span>
+        <a href="{% url 'my_appointment_letter' interview.application.pk %}" class="btn-apply" style="padding:6px 16px;font-size:0.82rem;">View Letter</a>
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+    {% endfor %}
+
+  {% else %}
+  <div class="empty-state">
+    <h3>No interviews scheduled yet</h3>
+    <p>When an employer shortlists and schedules an interview, it will appear here.</p>
+    <a href="{% url 'job_list' %}" class="btn-apply" style="display:inline-block;margin-top:1rem;">Browse Jobs</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

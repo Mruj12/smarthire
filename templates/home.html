@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SmartHire - Find Your Dream Job{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Find Your <span>Dream Job</span> Today!</h1>
+  <p>Connecting Talent with Opportunity</p>
+
+  <form class="search-bar" action="{% url 'job_list' %}" method="GET">
+    <input type="text" name="q" placeholder="Job Title or Company">
+    <input type="text" name="location" placeholder="Location">
+
+    <select name="category">
+      <option value="">Category</option>
+      {% for cat in categories %}
+      <option value="{{ cat.slug }}">{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn-search">Search Job</button>
+  </form>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num count-up" data-target="{{ total_jobs }}">0</div>
+      <div class="stat-label">Jobs</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-num count-up" data-target="{{ total_candidates }}">0</div>
+      <div class="stat-label">Candidates</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-num count-up" data-target="{{ total_companies }}">0</div>
+      <div class="stat-label">Companies</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- COMPANY LOGOS -->
+<div class="marquee-section">
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+
+      <div class="company-item">
+        <img src="{% static 'images/capgemini.png' %}">
+      </div>
+
+      <div class="company-item">
+        <img src="{% static 'images/jpmorgan.png' %}">
+      </div>
+
+      <div class="company-item">
+        <img src="{% static 'images/accenture.png' %}">
+      </div>
+
+      <div class="company-item">
+        <img src="{% static 'images/wipro.png' %}">
+      </div>
+
+
+      <div class="company-item">
+        <img src="{% static 'images/deloitte.png' %}">
+      </div>
+
+
+      <!-- duplicate for smooth scroll -->
+      <div class="company-item">
+        <img src="{% static 'images/accenture.png' %}">
+      </div>
+
+      <div class="company-item">
+        <img src="{% static 'images/wipro.png' %}">
+      </div>
+
+         <div class="company-item">
+        <img src="{% static 'images/jpm.png' %}">
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- RECENT JOBS -->
+<section class="section reveal">
+  <div class="container">
+    <h2 class="section-title">Recent Jobs Available</h2>
+    <p class="section-sub">Explore the latest opportunities tailored for you</p>
+
+    {% if recent_jobs %}
+    <div class="jobs-grid">
+      {% for job in recent_jobs %}
+      <div class="job-card">
+
+        <div class="job-card-header">
+          <div>
+            <div class="job-title">{{ job.title }}</div>
+            <div class="job-company">{{ job.company_name }}</div>
+          </div>
+          <span class="job-badge badge-{{ job.job_type }}">
+            {{ job.get_job_type_display }}
+          </span>
+        </div>
+
+        <div class="job-meta">
+          {% if job.salary %}<span>💰 {{ job.salary }}</span>{% endif %}
+          <span>📍 {{ job.location }}</span>
+          {% if job.category %}<span>📂 {{ job.category.name }}</span>{% endif %}
+        </div>
+
+        {% if job.skills %}
+        <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted);">
+          🛠 {{ job.skills }}
+        </div>
+        {% endif %}
+
+        <div class="job-footer">
+          <span style="font-size:0.78rem;color:var(--text-muted);">
+            {{ job.created_at|timesince }} ago
+          </span>
+          <a href="{% url 'job_detail' job.pk %}" class="btn-view">View Job</a>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{% url 'job_list' %}" class="btn-apply">View All Jobs →</a>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <h3>No jobs posted yet</h3>
+      <p>Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+
+<!-- ABOUT -->
+<section class="section section-alt reveal" id="about">
+  <div class="container">
+    <div class="about-grid">
+
+      <div>
+        <h2 class="gradient-text">About SmartHire</h2>
+        <p>
+          SmartHire is a next-generation job platform designed to connect
+          talented individuals with top companies worldwide.
+        </p>
+      </div>
+
+      <div>
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600" class="about-img">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- VISION -->
+<section class="section reveal">
+  <div class="container">
+
+    <h2 class="section-title">Our Vision</h2>
+
+    <div class="vision-grid">
+
+      <div class="vision-card">
+        <h3>🚀 Trainings</h3>
+        <p>Learn industry skills</p>
+      </div>
+
+      <div class="vision-card">
+        <h3>🤖 AI Courses</h3>
+        <p>AI-powered learning</p>
+      </div>
+
+      <div class="vision-card">
+        <h3>💻 Jobs</h3>
+        <p>Best opportunities</p>
+      </div>
+
+      <div class="vision-card">
+        <h3>📚 Internships</h3>
+        <p>Start your career</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- TESTIMONIALS -->
+<section class="section section-alt reveal">
+  <div class="container">
+
+    <h2 class="section-title">Success Stories</h2>
+
+    <div class="testimonials-wrapper">
+      <div class="testimonials-track">
+
+        <div class="testimonial-card">
+          <p>"Got my dream job!"</p>
+          <h4>- Priya</h4>
+        </div>
+
+        <div class="testimonial-card">
+          <p>"Best platform for freshers"</p>
+          <h4>- Rahul</h4>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Send Appointment Letter{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:3rem auto;padding:0 1rem;">
+  <div class="dash-card">
+    <div class="breadcrumb mb-2">
+      <a href="{% url 'employer_dashboard' %}">Dashboard</a> ›
+      <a href="{% url 'applicants' application.job.pk %}">Applicants</a> ›
+      Send Appointment Letter
+    </div>
+    <h2 style="margin-bottom:0.3rem;">🎉 Send Appointment Letter</h2>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+      To: <strong>{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>
+      &nbsp;|&nbsp; For: <strong>{{ application.job.title }}</strong>
+    </p>
+
+    {% if existing %}
+    <div style="background:#d1fae5;color:#065f46;border-radius:8px;padding:12px 16px;margin-bottom:1.5rem;font-size:0.88rem;">
+      ✅ Letter already sent. You can update and resend it below.
+      {% if existing.is_accepted == True %}
+      &nbsp;| Candidate has <strong>Accepted</strong> the offer.
+      {% elif existing.is_accepted == False %}
+      &nbsp;| Candidate has <strong>Declined</strong> the offer.
+      {% else %}
+      &nbsp;| Awaiting candidate response.
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Job Title *</label>
+          {{ form.job_title }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name *</label>
+          {{ form.company_name }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Salary Offered</label>
+          {{ form.salary_offered }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Joining Date *</label>
+          {{ form.joining_date }}
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Offer Letter Message *</label>
+          {{ form.offer_message }}
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn-apply">
+          {% if existing %}Resend Letter{% else %}Send Appointment Letter{% endif %}
+        </button>
+        <a href="{% url 'applicants' application.job.pk %}" class="btn-view">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
